@@ -1,4 +1,4 @@
-# ambiente e arquivos gerados
+# environment and generated files
 .venv/
 __pycache__/
 *.pyc
