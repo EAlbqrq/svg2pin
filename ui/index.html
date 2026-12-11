@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SVG para Pin 3D</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <!-- ===================== VIEWPORT ===================== -->
+  <section id="viewport">
+    <div class="seg view-toggle" role="tablist">
+      <button data-view="3d">3D</button>
+      <button data-view="2d" class="on">2D</button>
+    </div>
+    <button id="fitBtn" class="icon-btn" data-i18n-title="fit">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>
+    </button>
+
+    <svg id="view2d" class="view" xmlns="http://www.w3.org/2000/svg">
+      <g id="shapes"></g>
+      <g id="holeLayer" class="hidden">
+        <circle id="holeRing" class="hole-ring"/>
+        <circle id="holeHit" class="hole-hit"/>
+        <circle id="holeDot" class="hole-dot"/>
+      </g>
+    </svg>
+    <div id="view3d" class="view hidden"></div>
+
+    <div id="empty">
+      <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 30V10M16 18l8-8 8 8"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6"/></svg>
+      <p class="empty-title" data-i18n="empty_title"></p>
+      <p class="empty-sub" data-i18n-html="empty_sub"></p>
+    </div>
+    <div id="dropOverlay" class="hidden"><span data-i18n="drop"></span></div>
+
+    <div id="hint" class="chip hidden"></div>
+    <div id="busy" class="chip hidden" data-i18n="busy"></div>
+  </section>
+
+  <div id="splitter" role="separator" aria-orientation="vertical" data-i18n-title="splitter"></div>
+
+  <!-- ===================== PAINEL ===================== -->
+  <aside id="side">
+    <div class="top-row">
+      <button id="openBtn" class="btn">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2.5 5.5a2 2 0 0 1 2-2h3.2l2 2h5.8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/></svg>
+        <span data-i18n="open"></span>
+      </button>
+      <div class="dropdown" id="presetsDd">
+        <button id="presetsBtn" class="btn"><span data-i18n="presets"></span>
+          <svg class="chev" viewBox="0 0 12 12" width="10" height="10"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <div class="menu" id="presetsMenu">
+          <div id="presetList"></div>
+          <div class="menu-sep"></div>
+          <form id="presetForm" class="preset-form">
+            <input id="presetName" maxlength="40" data-i18n-ph="preset_name" autocomplete="off">
+            <button class="btn small" type="submit" data-i18n="save"></button>
+          </form>
+        </div>
+      </div>
+      <button id="optionsBtn" class="btn square" data-i18n-title="options">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+    <p id="fileName" class="file-name"></p>
+
+    <div class="card settings">
+      <details open>
+        <summary data-i18n="sec_heights"></summary>
+        <div class="fields" data-group="heights"></div>
+      </details>
+      <details open>
+        <summary data-i18n="sec_size"></summary>
+        <div class="fields" data-group="size"></div>
+        <p id="dims" class="note">—</p>
+      </details>
+      <details open>
+        <summary data-i18n="sec_hole"></summary>
+        <div class="fields" data-group="hole"></div>
+        <div class="hole-actions">
+          <button id="centerHoleBtn" class="btn small" data-i18n="center"></button>
+          <span class="note" data-i18n="center_hint"></span>
+        </div>
+      </details>
+    </div>
+
+    <div class="card tools">
+      <p class="card-label" data-i18n="tools_label"></p>
+      <div class="seg tool-seg">
+        <button data-tool="chao"><i class="sw sw-chao"></i><span data-i18n="tool_chao"></span> <span class="count" id="cnt-chao">0</span></button>
+        <button data-tool="relevo" class="on"><i class="sw sw-relevo"></i><span data-i18n="tool_relevo"></span> <span class="count" id="cnt-relevo">0</span></button>
+        <button data-tool="ignorar"><i class="sw sw-ignorar"></i><span data-i18n="tool_ignorar"></span> <span class="count" id="cnt-ignorar">0</span></button>
+      </div>
+    </div>
+
+    <div id="warnings" class="card warn hidden"></div>
+
+    <div class="dropdown up" id="exportDd">
+      <button id="exportBtn" class="btn primary wide" disabled data-i18n="export"></button>
+      <div class="menu" id="exportMenu">
+        <button class="menu-item" data-fmt="3mf"><b>3MF</b><span data-i18n="export_3mf"></span></button>
+        <button class="menu-item" data-fmt="stl"><b>STL</b><span data-i18n="export_stl"></span></button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ===================== OPÇÕES ===================== -->
+<div id="optionsModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2 data-i18n="opt_title"></h2>
+    <section>
+      <h3 data-i18n="opt_lang"></h3>
+      <div class="seg lang-seg">
+        <button data-lang="pt">Português</button>
+        <button data-lang="en">English</button>
+      </div>
+    </section>
+    <section>
+      <h3 data-i18n="opt_keys"></h3>
+      <p class="note" data-i18n="opt_keys_hint"></p>
+      <div id="keyList" class="key-list"></div>
+    </section>
+    <div class="modal-actions">
+      <button id="resetKeysBtn" class="btn small" data-i18n="reset_keys"></button>
+      <button id="closeOptionsBtn" class="btn small primary" data-i18n="close"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

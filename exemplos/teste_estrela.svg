@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="95" fill="#2b6cb0"/>
+  <g transform="translate(100 100) scale(1.5)">
+    <polygon points="0,-50 12,-15 48,-15 19,6 29,40 0,19 -29,40 -19,6 -48,-15 -12,-15" fill="#f6e05e"/>
+  </g>
+  <path d="M60 160 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0 Z M68 160 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 Z" fill="#ffffff" fill-rule="evenodd"/>
+  <circle cx="100" cy="100" r="10" fill="#2b6cb0"/>
+  <line x1="120" y1="150" x2="170" y2="170" stroke="#000" stroke-width="6"/>
+  <text x="10" y="20">oi</text>
+</svg>

@@ -1,0 +1,7 @@
+# ambiente e arquivos gerados
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec

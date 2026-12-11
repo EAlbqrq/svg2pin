@@ -1,0 +1,10 @@
+# Versões testadas (Python 3.13, Windows)
+svgelements==1.9.6
+shapely==2.2.0
+manifold3d==4.0.0
+numpy==2.6.0rc1
+pywebview==6.2.1
+pyinstaller==6.22.3
+# só para os testes
+trimesh==5.2.4
+pillow==13.0.0
